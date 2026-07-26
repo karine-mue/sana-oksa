@@ -3,6 +3,7 @@
 - Status: accepted
 - Date: 2026-07-26
 - Related issue: #3
+- Revision: 2026-07-26 同セッション内改訂。単一 `SANA_OKSA_DATA_ROOT` を、役割を明示する 2 ROOT（`WORK` / `ARCHIVE`）に分割。コード未依存の段階のため supersede せず本文更新。
 
 ## Context / なぜこの決定が必要か
 リポジトリは WSL2 の ext4（仮想ディスク VHDX）上にあり、その VHDX は C ドライブ（NVMe SSD）を消費している。
@@ -10,24 +11,27 @@ WSL ext4 は 1007GB 中 695GB 使用・空き 262GB（73%）で、今後 checkpo
 C の圧迫を避けつつ、学習・開発の I/O 速度を落とさない置き場の切り分けを決める必要がある。
 
 ## Decision / 採用案
-**ハイブリッド構成**とする。
+**ハイブリッド構成**とし、置き場を役割で 2 ROOT に分ける。パスはコードへ直書きせず `.env` で外出しする（`.env` は追跡外、`.env.example` に例のみ追跡）。
 
-- **速度が要る物 → WSL ext4（C / NVMe）**: `.git` / `.venv` / `src` / `docs` / SQLite（run 管理 DB）/ Hugging Face キャッシュ / 走行中の checkpoint / tokenized dataset
-- **低頻度・大容量 → E ドライブ（`/mnt/e/sana-oksa-data`）**: 生 export ZIP / 青空文庫原本 / 正規化前の中間データ / 完了後にアーカイブした checkpoint / 古い生成サンプル
+- **`SANA_OKSA_WORK_ROOT`（ext4 / NVMe, 既定 `/home/ume_chan/sana-oksa-work`）**: 処理中データ。`interim/` `processed/` `tokenized/` 走行中 `checkpoints/` `cache/`。加えて `.git` / `.venv` / `src` / `docs` / SQLite / HF キャッシュもこの高速ディスク側（リポジトリ本体）に置く。
+- **`SANA_OKSA_ARCHIVE_ROOT`（E: / HDD, 既定 `/mnt/e/sana-oksa-data`）**: コールド保存。生 export ZIP / 青空文庫原本 / アーカイブ済み checkpoint。
 
-パスはコードへ直書きせず、`.env` の `SANA_OKSA_DATA_ROOT`（既定 `/mnt/e/sana-oksa-data`）で外出しする。`.env` は追跡外、`.env.example` に環境非依存の例のみ追跡。
+### なぜ ROOT を 2 つに分けるか
+単一 ROOT だと、後続パイプラインが `tokenized/` や `checkpoints/` まで全部 HDD 側へ書く設計になりやすく、「アクティブデータは ext4」という方針と食い違う。ROOT を役割で分け、設定レベルで「速い所／遅い所」を固定することで、うっかり HDD へ書き込む事故を防ぐ。
 
-E 側のディレクトリ構成:
+**重要な注意**: `WORK_ROOT` は WSL の VHDX 上（＝ C の容量枠 262GB を共有）。分割が守るのは **速度** であり、**C の空きを守るのは「run 完了後に成果物を `ARCHIVE_ROOT` へ退避する運用」**。分割しただけでは C は減らない。
+
+ディレクトリ構成:
 ```
-/mnt/e/sana-oksa-data/
+SANA_OKSA_WORK_ROOT/            # ext4 (fast)
+├── interim/  ├── processed/  ├── tokenized/
+├── checkpoints/  └── cache/
+
+SANA_OKSA_ARCHIVE_ROOT/         # E: HDD (cold)
 ├── raw/
 │   ├── exports/{claude,gemini,chatgpt}/
 │   └── aozora/
-├── interim/
-├── processed/
-├── tokenized/
-├── checkpoints/
-└── cache/
+└── archived-checkpoints/
 ```
 
 ## Alternatives / 代替案と却下理由
@@ -57,5 +61,5 @@ E 側のディレクトリ構成:
   - 2 本目の NVMe SSD の空き状況と用途（将来の VHDX 移設先候補として要確認）。
   - checkpoint の実サイズ（モデル規模確定＝#2 後に見積もる）。
 - 次工程に効いてくること:
-  - #4 のデータパイプラインは `SANA_OKSA_DATA_ROOT` を基点に読み書きする前提で設計する。
+  - #4 のデータパイプラインは `SANA_OKSA_WORK_ROOT` / `SANA_OKSA_ARCHIVE_ROOT` を基点に読み書きする前提で設計する（生データは ARCHIVE、処理中は WORK）。
   - #2 のモデル規模が決まれば checkpoint サイズと必要容量が見積もれる。
