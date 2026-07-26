@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# venv
+.venv/
+venv/
+.env
+
+# local default config
+config.toml
+config_*.toml
+!config.example.toml
+
+# named experiment configs are tracked
+!configs/
+!configs/*.toml
+
+# ASR input / output / logs
+data/*
+output/*
+log/*
+
+!data/.gitkeep
+!output/.gitkeep
+!log/.gitkeep
+
+# SQLite stats
+stats/*
+!stats/.gitkeep
+
+# query samples
+!query/
+!query/**/*.sql
+
+# Windows / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*:Zone.Identifier
+
+# docs are tracked
+!docs/
+!docs/**/*.md
