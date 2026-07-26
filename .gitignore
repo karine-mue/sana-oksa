@@ -1,50 +1,67 @@
-# Python
+# ===== Python =====
 __pycache__/
 *.py[cod]
 *.pyo
 *.pyd
+*.egg-info/
+build/
+dist/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
 
-# venv
+# ===== venv / env =====
 .venv/
 venv/
 .env
 
-# local default config
-config.toml
-config_*.toml
-!config.example.toml
+# ===== Jupyter =====
+.ipynb_checkpoints/
 
-# named experiment configs are tracked
-!configs/
-!configs/*.toml
-
-# ASR input / output / logs
+# ===== Corpus / data (青空文庫・対話ログ抽出物) =====
 data/*
-output/*
-log/*
-
 !data/.gitkeep
-!output/.gitkeep
-!log/.gitkeep
 
-# SQLite stats
+# ===== Model artifacts / checkpoints =====
+output/*
+!output/.gitkeep
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.gguf
+
+# ===== Tokenizer artifacts (SentencePiece 等) =====
+*.model
+*.vocab
+
+# ===== Logs =====
+log/*
+!log/.gitkeep
+*.log
+
+# ===== Experiment tracking =====
+wandb/
+runs/
+*.tfevents.*
+
+# ===== Run management DB (SQLite) =====
+# run のメタ情報・ハイパーパラメータ管理用ローカル DB は追跡しない
+# （共有したくなったら該当行を消して個別に追加する）
 stats/*
 !stats/.gitkeep
+*.db
+*.sqlite
+*.sqlite3
 
-# query samples
-!query/
-!query/**/*.sql
+# ===== docs are tracked =====
+!docs/
+!docs/**/*.md
 
-# Windows / editor
+# ===== OS / editor junk =====
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
 *:Zone.Identifier
-
-# docs are tracked
-!docs/
-!docs/**/*.md
