@@ -19,7 +19,14 @@
 | `model_budget.md` | #2 | 計算資源前提と暫定モデル規模 |
 | `conversation_schema.md` | #4 | 対話ログの統一スキーマ定義 |
 | `adr/` | 随時 | 実質的な設計判断の記録（ADR） |
+| `incidents/` | 随時 | 学習工程や開発運用で発生した事例と、そこから導いた運用上の境界 |
 
 ## ADR の使いどころ
 実質的な設計判断があるものだけ ADR に残す（軽い作業まで様式化しない）。
 運用ルールは [`adr/README.md`](adr/README.md) を参照。
+
+## Incident の使いどころ
+成果物の不具合だけでなく、**学習工程そのものが失われた／歪んだ事例**も記録対象とする。
+事実経過、期待した停止点、実際の挙動、影響、再発時の運用境界を分離して残す。
+
+- [`incidents/0001-ai-learning-workflow-overreach.md`](incidents/0001-ai-learning-workflow-overreach.md) — PR #5: AI が学習対象を先取りして成果物を生成した事例
