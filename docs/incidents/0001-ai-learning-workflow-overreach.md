@@ -4,7 +4,7 @@
 - Status: documented
 - Related pull request: [#5](https://github.com/karine-mue/sana-oksa/pull/5) (closed, unmerged)
 - Preserved commit: [`c3d353f`](https://github.com/karine-mue/sana-oksa/commit/c3d353f720feeb315709d5c1e327b63c18a3bed2)
-- Preservation tag: [`learning-incident-pr5`](https://github.com/karine-mue/sana-oksa/releases/tag/learning-incident-pr5)
+- Preservation tag: [`learning-incident-pr5`](https://github.com/karine-mue/sana-oksa/tree/learning-incident-pr5)
 
 ## 日本語概要
 
